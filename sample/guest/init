@@ -1,0 +1,21 @@
+#!/bin/sh
+# PID 1 of the sample guest: load the kernel TLS module, build kernel TLS connections with known test keys in two
+# network namespaces (ns-run), print the truth (keys set, getsockopt after the traffic, ss -tiepnH, the loopback
+# capture, sha256 of every payload, ps), then idle.
+export PATH=/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+mkdir -p /run/payload
+exec > /dev/console 2>&1
+echo "GUEST_BOOTED $(uname -r)"
+for m in tls gcm ghash_generic ctr ccm chacha20poly1305 chacha_generic poly1305_generic inet_diag tcp_diag; do modprobe $m || echo "GUEST_FAILED modprobe $m"; done
+echo "TRUTH modules $(cut -d' ' -f1 /proc/modules | sort | tr '\n' ' ')"
+
+unshare -n /usr/local/bin/ns-run ns1
+unshare -n /usr/local/bin/ns-run ns2
+
+ps -o pid,ppid,user,stat,comm,args
+(cd /run/payload && sha256sum * | sed 's/^/TRUTH sha256 /')
+echo "GUEST_READY_FOR_DUMP"
+while true; do sleep 3600; done

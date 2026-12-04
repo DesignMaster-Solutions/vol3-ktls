@@ -1,0 +1,18 @@
+#!/bin/sh
+# ns-run <ns1|ns2>: runs inside a fresh network namespace (unshare -n). Captures the loopback while ktls_demo builds
+# its connections, then prints the truth the tests compare against: `ss -tiepnH` (the kernel's own tcp-ulp-tls
+# line per socket), the namespace inode and the capture as base64.
+ns=$1
+ip link set lo up
+tcpdump -q -U -i lo -s 0 -w /run/$ns.pcap tcp 2>/dev/null &
+TD=$!
+sleep 2
+ktls_demo $ns &
+for i in $(seq 1 120); do grep -qx "$ns" /run/ready 2>/dev/null && break; sleep 1; done
+grep -qx "$ns" /run/ready || { echo "GUEST_FAILED $ns not ready"; exit 1; }
+sleep 1
+kill -INT $TD; wait $TD
+ss -tiepnH | sed "s/^/TRUTH ss ns=$ns |/"
+echo "TRUTH nsinode ns=$ns $(readlink /proc/self/ns/net)"
+base64 /run/$ns.pcap | sed "s/^/TRUTH pcap ns=$ns |/"
+echo "TRUTH pcapsha256 ns=$ns $(sha256sum /run/$ns.pcap | cut -d' ' -f1)"

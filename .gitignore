@@ -1,0 +1,14 @@
+sample/work/
+*.elf
+*.elf.zst
+*.elf.xz
+*.lime
+*.raw
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+mutants/
+.mutmut-cache
+sample/work-*/
+*.bak

@@ -3,6 +3,13 @@
 Status: in construction for the 2026 Volatility Plugin Contest. Nothing below is claimed until a test on a real
 memory sample shows it; this README is updated with each commit.
 
+What works today, tested on the Debian 6.1.0-54 sample (`sample/`, 16 tests): `linux.ktls.Sessions` prints the
+same `tcp-ulp-tls ...` text `ss -tiepnH` printed for each of the 6 kTLS sockets of the guest, `linux.ktls.Keys`
+returns what `getsockopt(SOL_TLS, TLS_TX/TLS_RX)` returned for each of the 10 directions (TLS 1.2 AES-GCM-128,
+TLS 1.3 AES-GCM-256, TLS 1.3 ChaCha20-Poly1305), and `linux.ktls.Keys --pcap` decrypts the guest's loopback
+captures with those keys to plaintext whose sha256 equals what the guest sent, including a message the receiver
+never read. The decryptor also opens the TLS 1.3 records of RFC 8448. Kernels 6.12 and 5.10: next.
+
 ## Scope
 
 Linux kernel TLS (kTLS, `CONFIG_TLS`, the `tls` module) moves TLS record encryption into the kernel. Once a socket
