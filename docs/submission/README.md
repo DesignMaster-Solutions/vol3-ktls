@@ -1,6 +1,6 @@
 # Submission package: Volatility Plugin Contest 2026
 
-Status: READY, NOT SENT. Sending is done by the Impressora, not by the agent that built this.
+Status: SENT 2026-12-04 10:16 BRT to contest@volatilityfoundation.org (cc license@), from info@designmastersolutions.com.
 
 Rules: https://volatilityfoundation.org/volatility-plugin-contest/ (deadline 31 December 2026; earlier submissions
 are preferred when entries are similar). Several submissions by the same author are accepted as separate entries;
