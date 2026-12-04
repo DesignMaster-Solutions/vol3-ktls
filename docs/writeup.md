@@ -83,7 +83,29 @@ Examples with real output: [usage.md](usage.md).
 
 The guest (see [sample/README.md](../sample/README.md)) prints, before the dump, the kernel's own view of every
 socket: `ss -tiepnH` (the `tcp-ulp-tls` line), what `getsockopt(SOL_TLS)` returns, the keys installed, the
-loopback capture and the sha256 of every message sent. RESULTS_PLACEHOLDER
+loopback capture and the sha256 of every message sent.
+
+Results with Volatility 3 2.28.2:
+
+| Kernel | Tests | What they compare |
+|---|---|---|
+| 6.1.0-54-cloud-amd64 | 22 passed | 6 `ss` lines, 7 getsockopt directions, 3 live-state directions, 10 decrypted directions (sha256), RFC 8448, synthetic captures |
+| 6.12.115+deb13.1-cloud-amd64 | 22 passed | the same, on the 6.12 layout (IV and rec_seq arrays inside `cipher_context`) |
+| 5.10.0-32-cloud-amd64 | 10 passed, 12 skipped by design | no kTLS in Debian 11: both plugins give no rows and the "no `tls` in tcp_ulp_list" message; the lib tests that need no sample still run |
+
+**Tests that catch defects.** `tests/sabotage.py` plants 21 defects in the plugin and the library, one at a time,
+and runs the memory tests. On 6.1 and on 6.12: 17 of 17 non-equivalent defects caught. The 4 equivalent ones
+change no output of any plugin mode on these samples: the ULP name check (the guest has no TCP socket with another
+ULP), and three capture-parsing defects (start of the TCP stream, retransmitted bytes, non-application records)
+that the guest's clean loopback capture never exercises; each of those three makes a synthetic-capture test in
+`tests/test_lib.py` fail (checked by applying them to a copy). Every caught defect failed on an assertion, not on a
+crash. `tests/run_mutmut.sh` (mutmut 3 on `ktls_lib.py`, running `test_lib.py` only): 627 mutants killed, 2
+timeouts, 38 survived. The survivors were reviewed one by one; they are equivalent on any valid input: signed
+versus unsigned unpacking of lengths that never reach 2^15 (TLS records) or 2^31 (pcap), `AESCCM(tag_length=16)`
+versus its default of 16, the wording of error messages, slice ends one byte past data that the IP length already
+bounds, and `break` versus `return` at the end of a generator. The first mutation run had 157 survivors; the
+synthetic tests (link types, pcapng, reordering, TLS 1.2 CCM and ChaCha20 records built independently from the
+RFCs, authentication failure mid-stream) were written against that list, and each killed mutant is a test seen red.
 
 ## Limits
 
