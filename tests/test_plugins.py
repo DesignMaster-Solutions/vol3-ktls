@@ -3,7 +3,7 @@ is byte for byte what the guest sent."""
 import hashlib
 import os
 
-from conftest import needs_sample, sha256s, tagged, vol, write_pcaps
+from conftest import needs_ktls, needs_sample, sha256s, tagged, vol, write_pcaps
 
 PAYLOAD_DIR = {("client", "tx"): "c2s", ("client", "rx"): "s2c", ("server", "rx"): "c2s", ("server", "tx"): "s2c"}
 
@@ -13,6 +13,7 @@ def socks():
 
 
 @needs_sample
+@needs_ktls
 def test_sessions_rows():
     rows = vol("linux.ktls.Sessions")
     assert len(rows) == len(socks())
@@ -30,6 +31,7 @@ def test_sessions_rows():
 
 
 @needs_sample
+@needs_ktls
 def test_sessions_netns_split():
     """Each namespace's sockets carry that namespace's inode (readlink /proc/self/ns/net in the guest)."""
     import re
@@ -44,6 +46,7 @@ def test_sessions_netns_split():
 
 
 @needs_sample
+@needs_ktls
 def test_pid_filter():
     pid = int(tagged("ready")[0]["server"])
     rows = vol("linux.ktls.Keys", "--pid", str(pid))
@@ -51,6 +54,7 @@ def test_pid_filter():
 
 
 @needs_sample
+@needs_ktls
 def test_pcap_decrypts_to_what_was_sent(tmp_path):
     caps = write_pcaps(tmp_path)
     out = tmp_path / "out"
@@ -67,10 +71,11 @@ def test_pcap_decrypts_to_what_was_sent(tmp_path):
         assert hashlib.sha256(data).hexdigest() == sums[name] and len(data) == r["Bytes"]
         seen.add(name)
     assert seen == set(sums)
-    assert len(rows) == len(tagged("getsockopt"))
+    assert len(rows) == len(tagged("set"))
 
 
 @needs_sample
+@needs_ktls
 def test_pcap_first_record_sequence():
     """FirstRecSeq is the rec_seq the guest installed (C2 starts at 5, as after a handshake)."""
     import tempfile
@@ -82,6 +87,7 @@ def test_pcap_first_record_sequence():
 
 
 @needs_sample
+@needs_ktls
 def test_pcap_unrelated_capture(tmp_path):
     """A capture without these connections gives one 'not in capture' row per direction, no exception."""
     from conftest import pcaps

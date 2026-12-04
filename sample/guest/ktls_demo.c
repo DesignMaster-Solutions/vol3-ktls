@@ -313,7 +313,12 @@ int main(int argc, char **argv)
 			say("TRUTH exchange ns=%s conn=%s pid=%d fd=%d read=%zu", ns, c->name, getpid(), fds[i], want);
 			post(s2c_pipe[1]);
 		}
+		/* getsockopt copies the live IV/rec_seq over crypto_info: the C1 and C3 servers skip it, so their
+		 * crypto_info keeps the setsockopt values and only the cipher_context has the live ones (C1 is TLS 1.2,
+		 * whose explicit IV advances with every record; C3 has a record left unread). */
 		for (int i = 0; i < nc; i++) {
+			if (!strcmp(cs[i].name, "C1") || !strcmp(cs[i].name, "C3"))
+				continue;
 			getopt_truth(cs[i].name, fds[i], TLS_RX, cip[i][0]);
 			getopt_truth(cs[i].name, fds[i], TLS_TX, cip[i][1]);
 		}

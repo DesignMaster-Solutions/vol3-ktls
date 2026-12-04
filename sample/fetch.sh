@@ -1,7 +1,8 @@
 #!/bin/sh
 # Downloads the release samples and ISFs into the layout the tests read (sample/work, sample/work-6.12,
 # sample/work-5.10) and checks every sha256. GitHub turns '+' into '.' in asset names, so the 6.12 files get their
-# kernel version back here. Assets come through the releases API; GH_TOKEN, when set (CI), lifts the rate limit.
+# kernel version back here. The captures (also in the serial logs as base64) are only checked. Assets come through
+# the releases API; GH_TOKEN, when set (CI), lifts the rate limit.
 set -eu
 cd "$(dirname "$0")"
 api=https://api.github.com/repos/DesignMaster-Solutions/vol3-ktls
@@ -26,7 +27,8 @@ print(next(a["url"] for a in json.load(open("release.json"))["assets"] if a["nam
 }
 get v1.0.0 ktls-6.1.0-54-cloud-amd64.elf.zst ktls-6.12.115.deb13.1-cloud-amd64.elf.zst \
   ktls-5.10.0-32-cloud-amd64.elf.zst 6.1.0-54-cloud-amd64.json.xz 6.12.115.deb13.1-cloud-amd64.json.xz \
-  5.10.0-32-cloud-amd64.json.xz
+  5.10.0-32-cloud-amd64.json.xz ktls-6.1.0-54-cloud-amd64-ns1.pcap ktls-6.1.0-54-cloud-amd64-ns2.pcap \
+  ktls-6.12.115.deb13.1-cloud-amd64-ns1.pcap ktls-6.12.115.deb13.1-cloud-amd64-ns2.pcap
 put() { # <kernel as named in the asset> <kernel version> <work dir>
   mkdir -p "$3/isf/linux"
   cp "$tmp/v1.0.0/$1.json.xz" "$3/isf/linux/$2.json.xz"

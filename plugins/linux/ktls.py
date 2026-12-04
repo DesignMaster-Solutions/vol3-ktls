@@ -37,6 +37,18 @@ class Reader:
         self.has_nopad = t("tls_context").has_member("rx_no_pad")
         self.has_zc = t("tls_context").has_member("zerocopy_sendfile")
 
+    def registered_ulps(self) -> Optional[List[str]]:
+        """Names in tcp_ulp_list (what tcp_register_ulp() added: "tls" once the module is loaded), None if unknown."""
+        if not self.vmlinux.has_symbol("tcp_ulp_list"):
+            return None
+        head = self.vmlinux.object_from_symbol("tcp_ulp_list")
+        off = self.vmlinux.get_type("tcp_ulp_ops").relative_child_offset("list")
+        names, node = [], int(head.next)
+        while node and node != head.vol.offset and len(names) < 64:
+            names.append(utility.array_to_string(self.obj("tcp_ulp_ops", node - off).name))
+            node = int(self.obj("list_head", node).next)
+        return names
+
     def obj(self, type_name: str, addr: int):
         return self.vmlinux.object(object_type=type_name, offset=addr, absolute=True)
 
@@ -136,7 +148,13 @@ class _Base(interfaces.plugins.PluginInterface):
                          "built without its types; see the README, 'Building the ISF'")
             return []
         r = Reader(self.context, self.config["kernel"])
-        return list(r.sockets(pslist.PsList.create_pid_filter(self.config.get("pid"))))
+        rows = list(r.sockets(pslist.PsList.create_pid_filter(self.config.get("pid"))))
+        if not rows:
+            ulps = r.registered_ulps()
+            if ulps is not None and "tls" not in ulps:
+                vollog.warning(f"no \"tls\" in tcp_ulp_list (registered ULPs: {", ".join(ulps) or "none"}): the tls "
+                               "module is not loaded or the kernel has no CONFIG_TLS, so no kTLS socket can exist")
+        return rows
 
     @staticmethod
     def head(d) -> tuple:

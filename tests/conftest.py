@@ -17,6 +17,9 @@ ELF = os.path.join(WORK, f"ktls-{KVER}.elf")
 VOL = os.path.join(ROOT, ".venv", "bin", "vol")
 PLUGINS = os.environ.get("KTLS_PLUGINS", os.path.join(ROOT, "plugins"))  # tests/sabotage.py points it elsewhere
 needs_sample = pytest.mark.skipif(not os.path.exists(ELF), reason="memory sample not built/downloaded")
+# Debian 11 kernels have no CONFIG_TLS: the guest prints "TRUTH no-ktls" and test_unsupported.py covers that sample
+KTLS = not any(x.startswith("TRUTH no-ktls") for x in open(SERIAL, encoding="utf-8", errors="replace"))
+needs_ktls = pytest.mark.skipif(not KTLS, reason="kernel without kTLS, see test_unsupported.py")
 
 
 def truth_lines():
@@ -86,9 +89,14 @@ def write_pcaps(tmp):
     return paths
 
 
-def vol(plugin, *args, out_dir=None):
+def vol_full(plugin, *args, out_dir=None):
+    """(rows, stderr) of a plugin run with the JSON renderer."""
     cmd = [VOL, "-q", "-r", "json", "-p", PLUGINS, "-s", os.path.join(WORK, "isf"), "-f", ELF]
     if out_dir:
         cmd += ["-o", str(out_dir)]
-    out = subprocess.run(cmd + [plugin, *args], capture_output=True, text=True, check=True).stdout
-    return json.loads(out[out.index("["):])
+    r = subprocess.run(cmd + [plugin, *args], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout[r.stdout.index("["):]), r.stderr
+
+
+def vol(plugin, *args, out_dir=None):
+    return vol_full(plugin, *args, out_dir=out_dir)[0]

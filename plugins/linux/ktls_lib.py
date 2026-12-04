@@ -206,13 +206,13 @@ def _xor_seq(iv12, seq):
     return bytes(a ^ b for a, b in zip(iv12, pad))
 
 
-def open_record(version, cipher, key, salt, iv, seq, header, body, aead=None):
+def open_record(version, cipher, key, salt, iv, seq, header, body):
     """(content type, plaintext) of one record, or None if it does not authenticate with this sequence number.
     TLS 1.2 AES: nonce = salt || explicit nonce (first 8 bytes of the record), AAD = seq || type || version || len.
     TLS 1.2 ChaCha20 and every TLS 1.3 cipher: nonce = (salt || iv) XOR seq. TLS 1.3: AAD = the record header and
     the plaintext ends with the real content type plus zero padding (RFC 8446 5.2)."""
     from cryptography.exceptions import InvalidTag
-    aead = aead or _aead(cipher, key)
+    aead = _aead(cipher, key)
     explicit = version == TLS_1_2 and cipher != 54
     if explicit:
         nonce, ct = salt + body[:8], body[8:]
@@ -245,10 +245,10 @@ def decrypt_stream(stream, version, cipher, key, salt, iv, seq_candidates):
     res = {"first_seq": None, "records": len(recs), "opened": 0, "data": b"", "types": []}
     if not recs:
         return res
-    aead = _aead(cipher, key)
+    _aead(cipher, key)  # unsupported cipher: ValueError before trying anything
     first = None
     for s in dict.fromkeys(x for x in seq_candidates if 0 <= x < 1 << 64):
-        if open_record(version, cipher, key, salt, iv, s, *recs[0], aead=aead):
+        if open_record(version, cipher, key, salt, iv, s, *recs[0]):
             first = s
             break
     if first is None:
@@ -256,7 +256,7 @@ def decrypt_stream(stream, version, cipher, key, salt, iv, seq_candidates):
     res["first_seq"] = first
     data = bytearray()
     for i, (h, b) in enumerate(recs):
-        r = open_record(version, cipher, key, salt, iv, first + i, h, b, aead=aead)
+        r = open_record(version, cipher, key, salt, iv, first + i, h, b)
         if r is None:
             break
         res["opened"] += 1

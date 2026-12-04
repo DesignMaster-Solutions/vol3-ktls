@@ -54,7 +54,10 @@ for line in open(os.path.join(root, "modules.dep")):
     dep[k] = v.split()
 name = lambda p: re.sub(r"\.ko(\.\w+)?$", "", os.path.basename(p)).replace("-", "_")
 out, todo = set(), [k for k in dep if name(k) in want]
-assert len(todo) == len(want), f"modules not found: {want} -> {todo}"
+builtin = {name(x.strip()) for x in open(os.path.join(root, "modules.builtin"))}
+missing = set(want) - {name(k) for k in todo} - builtin
+# a kernel without CONFIG_TLS (Debian 11) still gets a sample: the guest reports it and the plugins must say so
+print(f"[inner] not in this kernel: {sorted(missing)}" if missing else "[inner] all guest modules found", file=sys.stderr)
 while todo:
     k = todo.pop()
     if k not in out:

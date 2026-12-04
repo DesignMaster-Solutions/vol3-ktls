@@ -9,11 +9,16 @@ mount -t devtmpfs dev /dev 2>/dev/null
 mkdir -p /run/payload
 exec > /dev/console 2>&1
 echo "GUEST_BOOTED $(uname -r)"
-for m in tls gcm ghash_generic ctr ccm chacha20poly1305 chacha_generic poly1305_generic inet_diag tcp_diag; do modprobe $m || echo "GUEST_FAILED modprobe $m"; done
-echo "TRUTH modules $(cut -d' ' -f1 /proc/modules | sort | tr '\n' ' ')"
-
-unshare -n /usr/local/bin/ns-run ns1
-unshare -n /usr/local/bin/ns-run ns2
+if modprobe tls; then
+  for m in gcm ghash_generic ctr ccm chacha20poly1305 chacha_generic poly1305_generic inet_diag tcp_diag; do
+    modprobe $m || echo "GUEST_FAILED modprobe $m"
+  done
+  echo "TRUTH modules $(cut -d' ' -f1 /proc/modules | sort | tr '\n' ' ')"
+  unshare -n /usr/local/bin/ns-run ns1
+  unshare -n /usr/local/bin/ns-run ns2
+else  # kernel built without CONFIG_TLS: no kTLS socket can exist; the sample shows what the plugins say then
+  echo "TRUTH no-ktls $(uname -r): no tls module, CONFIG_TLS not set"
+fi
 
 ps -o pid,ppid,user,stat,comm,args
 (cd /run/payload && sha256sum * | sed 's/^/TRUTH sha256 /')

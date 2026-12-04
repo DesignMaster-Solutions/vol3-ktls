@@ -1,0 +1,46 @@
+To: contest@volatilityfoundation.org
+Subject: Volatility Plugin Contest 2026 submission: kernel TLS (kTLS) sessions, keys and capture decryption for Volatility 3 (vol3-ktls)
+
+Hello,
+
+I am submitting vol3-ktls to the 2026 Volatility Plugin Contest. This is a separate entry from
+my earlier submissions vol3-io-uring, vol3-cbpf, vol3-keyring, vol3-fsnotify and vol3-ipc;
+please evaluate its two plugins below as one entry.
+
+With Linux kernel TLS (kTLS), which OpenSSL 3 with enable-ktls, nginx and HAProxy use after the
+handshake, the kernel encrypts and decrypts the TLS records itself, and the record keys sit in
+the socket's tls_context in kernel memory. Volatility 3 had no plugin for it. These plugins
+bridge memory and network forensics: the keys read from a memory image decrypt a packet capture
+of the same connections.
+
+- linux.ktls.Sessions: every kTLS socket (process, fd, network namespace, addresses), its TLS
+  version, cipher and TX/RX mode, and the exact "tcp-ulp-tls ..." text ss -tie prints for it
+- linux.ktls.Keys: key, salt, IV and record sequence number of each direction, as
+  getsockopt(SOL_TLS) returns them (JSON export with -r json)
+- linux.ktls.Keys --pcap: decrypts the TLS records of pcap/pcapng captures with those keys
+  (TLS 1.2 and 1.3; AES-GCM, AES-CCM, ChaCha20-Poly1305), finding each flow's first record
+  sequence number by authentication, and writes the plaintext of each direction
+
+Code: https://github.com/DesignMaster-Solutions/vol3-ktls (tag v1.0.0)
+Memory samples, ISFs and captures (Debian 6.1 and 6.12, plus 5.10 which has no kTLS), with sha256:
+https://github.com/DesignMaster-Solutions/vol3-ktls/releases/tag/v1.0.0
+How to use: README.md and docs/usage.md (real output on the three samples)
+Write-up: docs/writeup.md
+
+The samples are reproducible (sample/build_sample.sh, Docker + QEMU, a benign guest with fixed
+test keys on loopback in two network namespaces that prints its own ground truth). The tests
+compare Sessions with what ss printed in the live guest, Keys with what getsockopt returned, and
+the decrypted plaintext with the sha256 of what the guest sent, including a message the receiver
+never read; the decryptor is also checked against the TLS 1.3 records of RFC 8448. Planted
+defects and mutation testing show the tests fail when the plugin is wrong. Volatility 3 (tested
+with 2.28.2) and the cryptography package (for --pcap) are needed.
+
+My Individual Contributor License Agreement is already on file (sent on 2026-11-05 with my
+earlier entries).
+Built with AI coding assistance; I reviewed and tested it.
+Donated under Volatility Foundation, Inc. Individual Contributor Licensing Agreement
+
+Thank you,
+Alan De Bortolo
+Design Master Solutions LLC
+info@designmastersolutions.com

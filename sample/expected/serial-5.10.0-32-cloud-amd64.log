@@ -1,0 +1,44 @@
+GUEST_BOOTED 5.10.0-32-cloud-amd64
+modprobe: FATAL: Module tls not found in directory /lib/modules/5.10.0-32-cloud-amd64
+TRUTH no-ktls 5.10.0-32-cloud-amd64: no tls module, CONFIG_TLS not set
+PID   PPID  USER     STAT COMMAND          COMMAND
+    1     0 root     S    init             {init} /bin/sh /init
+    2     0 root     SW   kthreadd         [kthreadd]
+    3     2 root     IW<  rcu_gp           [rcu_gp]
+    4     2 root     IW<  rcu_par_gp       [rcu_par_gp]
+    5     2 root     IW   kworker/0:0-eve  [kworker/0:0-eve]
+    6     2 root     IW<  kworker/0:0H-ev  [kworker/0:0H-ev]
+    7     2 root     IW   kworker/u2:0-ev  [kworker/u2:0-ev]
+    8     2 root     IW<  mm_percpu_wq     [mm_percpu_wq]
+    9     2 root     SW   rcu_tasks_rude_  [rcu_tasks_rude_]
+   10     2 root     SW   rcu_tasks_trace  [rcu_tasks_trace]
+   11     2 root     SW   ksoftirqd/0      [ksoftirqd/0]
+   12     2 root     IW   rcu_sched        [rcu_sched]
+   13     2 root     SW   migration/0      [migration/0]
+   14     2 root     IW   kworker/0:1-eve  [kworker/0:1-eve]
+   15     2 root     SW   cpuhp/0          [cpuhp/0]
+   17     2 root     SW   kdevtmpfs        [kdevtmpfs]
+   18     2 root     IW<  netns            [netns]
+   19     2 root     SW   kauditd          [kauditd]
+   20     2 root     SW   khungtaskd       [khungtaskd]
+   21     2 root     SW   oom_reaper       [oom_reaper]
+   22     2 root     IW<  writeback        [writeback]
+   23     2 root     SW   kcompactd0       [kcompactd0]
+   24     2 root     SWN  ksmd             [ksmd]
+   43     2 root     IW<  kintegrityd      [kintegrityd]
+   44     2 root     IW<  kblockd          [kblockd]
+   45     2 root     IW<  blkcg_punt_bio   [blkcg_punt_bio]
+   46     2 root     IW<  kworker/0:1H     [kworker/0:1H]
+   47     2 root     SW   kswapd0          [kswapd0]
+   48     2 root     IW<  kthrotld         [kthrotld]
+   49     2 root     IW<  acpi_thermal_pm  [acpi_thermal_pm]
+   50     2 root     IW<  nvme-wq          [nvme-wq]
+   51     2 root     IW<  nvme-reset-wq    [nvme-reset-wq]
+   52     2 root     IW<  nvme-delete-wq   [nvme-delete-wq]
+   53     2 root     IW<  ipv6_addrconf    [ipv6_addrconf]
+   54     2 root     IW   kworker/u2:1     [kworker/u2:1]
+   63     2 root     IW<  kstrp            [kstrp]
+   68     2 root     IW<  kworker/u3:0     [kworker/u3:0]
+   76     1 root     R    ps               ps -o pid,ppid,user,stat,comm,args
+sha256sum: can't open '*': No such file or directory
+GUEST_READY_FOR_DUMP
