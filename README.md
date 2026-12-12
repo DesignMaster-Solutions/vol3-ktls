@@ -1,5 +1,8 @@
 # vol3-ktls: kernel TLS sessions and keys from Linux memory (Volatility 3)
 
+An incident responder has a server memory image and encrypted traffic, but no TLS handshake secrets.
+This plugin uses the kernel's record keys to recover the captured application data.
+
 Two Volatility 3 plugins for Linux kernel TLS (kTLS). When a program hands its TLS connection to the kernel
 (`setsockopt(SOL_TLS, TLS_TX/TLS_RX)`, what OpenSSL 3 built with `enable-ktls`, nginx with
 `ssl_conf_command Options KTLS`, HAProxy and others do after the handshake), the kernel encrypts and decrypts the
@@ -10,6 +13,11 @@ network forensics the way the 2025 winner (XFRM Inspector) did for IPsec.
 
 Entry to the 2026 Volatility Plugin Contest, separate from our vol3-io-uring, vol3-cbpf, vol3-keyring,
 vol3-fsnotify and vol3-ipc entries.
+
+**12 December correction:** equal-sequence retransmissions now keep capture order instead of choosing bytes
+lexicographically. In a controlled capture containing an RFC 8448 record followed by a corrupt duplicate,
+the old code opened 0 records; the fixed code opens 1 and recovers the exact 50-byte RFC payload.
+[Reproduction, test output, scope and limits](docs/evidence/retransmissions-20261212/README.md).
 
 | Plugin | What it shows |
 |---|---|

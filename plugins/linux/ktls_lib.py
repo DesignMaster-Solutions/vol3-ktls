@@ -154,8 +154,9 @@ def tcp_segments(data):
 
 
 def streams(data):
-    """{(src, sport, dst, dport): bytes} with the payload of each direction in sequence order. Retransmissions and
-    overlaps keep the first copy; a hole (segment not captured) ends the flow there (shortcut: no gap marking,
+    """{(src, sport, dst, dport): bytes} with the payload of each direction in sequence order. Equal-sequence
+    retransmissions keep capture order; other overlaps prefer the lower sequence offset. A hole ends the flow
+    there (shortcut: no gap marking,
     the bytes after a hole would not split into records anyway)."""
     segs, isn = {}, {}
     for flow, seq, flags, payload in tcp_segments(data):
@@ -166,7 +167,9 @@ def streams(data):
     out = {}
     for flow, lst in segs.items():
         base = isn.get(flow, lst[0][0])
-        rel = sorted((((s - base) & 0xFFFFFFFF), p) for s, p in lst)
+        # Sort only by sequence offset: tuple ordering would choose the payload
+        # lexicographically when retransmissions have the same sequence number.
+        rel = sorted(((((s - base) & 0xFFFFFFFF), p) for s, p in lst), key=lambda segment: segment[0])
         buf = bytearray()
         for r, p in rel:
             if r > len(buf):

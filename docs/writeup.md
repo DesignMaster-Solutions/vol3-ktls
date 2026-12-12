@@ -70,7 +70,8 @@ Examples with real output: [usage.md](usage.md).
   prints `rxconf` before `txconf` and names only the two AES-GCM ciphers. `ktls_lib.ss_line()` does the same, so a
   ChaCha20 socket prints no `cipher:` field, as `ss` does.
 - **Decrypting a capture.** `ktls_lib` reads pcap and pcapng (Ethernet, Linux cooked v1/v2, raw IP, BSD loopback),
-  reassembles each TCP direction from the SYN (retransmissions and overlaps keep the first copy), and splits it
+  reassembles each TCP direction from the SYN (equal-sequence retransmissions preserve capture order;
+  differing-offset overlaps prefer the lower offset), and splits it
   into TLS records. Nonces and additional data follow RFC 5288/7905 (TLS 1.2: salt || explicit nonce for AES,
   IV XOR sequence for ChaCha20; AAD = sequence || type || version || length) and RFC 8446 (TLS 1.3: IV XOR sequence,
   AAD = record header, content type and padding at the end of the plaintext). The sequence number of a record is not
@@ -89,9 +90,17 @@ Results with Volatility 3 2.28.2:
 
 | Kernel | Tests | What they compare |
 |---|---|---|
-| 6.1.0-54-cloud-amd64 | 22 passed | 6 `ss` lines, 7 getsockopt directions, 3 live-state directions, 10 decrypted directions (sha256), RFC 8448, synthetic captures |
-| 6.12.115+deb13.1-cloud-amd64 | 22 passed | the same, on the 6.12 layout (IV and rec_seq arrays inside `cipher_context`) |
-| 5.10.0-32-cloud-amd64 | 10 passed, 12 skipped by design | no kTLS in Debian 11: both plugins give no rows and the "no `tls` in tcp_ulp_list" message; the lib tests that need no sample still run |
+| 6.1.0-54-cloud-amd64 | 38 passed | 6 `ss` lines, 7 getsockopt directions, 3 live-state directions, 10 decrypted directions (sha256), RFC 8448, synthetic captures |
+| 6.12.115+deb13.1-cloud-amd64 | 38 passed | the same, on the 6.12 layout (IV and rec_seq arrays inside `cipher_context`) |
+| 5.10.0-32-cloud-amd64 | 26 passed, 12 skipped by design | no kTLS in Debian 11: both plugins give no rows and the "no `tls` in tcp_ulp_list" message; the lib tests that need no sample still run |
+
+The table is the 12 December rerun, including nine new regression cases for equal-sequence retransmissions.
+Seven of those failed before the correction; all nine pass afterwards. A controlled capture containing a
+published RFC 8448 record and a corrupt duplicate changes from 0 authenticated records to 1, recovering its
+50-byte payload exactly. This is a synthetic reproduction, not a field incident. The unchanged guest captures
+and memory samples still exercise the public plugins. A new mutation campaign limited to `streams()` detects
+40/40 generated mutants with no survivors or timeouts; it does not rerun the entire historical campaign below.
+[Commands and complete outputs](evidence/retransmissions-20261212/README.md).
 
 **Tests that catch defects.** `tests/sabotage.py` plants 21 defects in the plugin and the library, one at a time,
 and runs the memory tests. On 6.1 and on 6.12: 17 of 17 non-equivalent defects caught. The 4 equivalent ones
@@ -120,6 +129,8 @@ RFCs, authentication failure mid-stream) were written against that list, and eac
   crypto info). TLS 1.3 KeyUpdate replaces the key; only the current one is in memory, so records before the update
   do not decrypt.
 - **Captures**: TCP over IPv4/IPv6 without extension headers; a hole in the capture ends that direction there.
+  Equal-sequence retransmissions keep capture order. For overlaps with different starting sequences, the lower
+  offset wins; this is not a universal first-seen policy or a model of every operating system's TCP stack.
   The first captured record must be a record boundary reached from the start of the TCP stream (the SYN must be in
   the capture, or the capture must start on a record).
 - **Userspace TLS is out of scope**: a program doing TLS in the library (OpenSSL's default) has no `tls_context`.

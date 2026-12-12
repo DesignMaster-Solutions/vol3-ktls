@@ -1,0 +1,174 @@
+FF..FFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_ test_equal_sequence_retransmission_keeps_capture_order[zebra-apple-zebra-_pcap] _
+
+capture = <function _pcap at 0x10bb74bf0>, first = b'zebra', second = b'apple'
+want = b'zebra'
+
+    @pytest.mark.parametrize("capture", [_pcap, _pcapng])
+    @pytest.mark.parametrize("first,second,want", [
+        (b"zebra", b"apple", b"zebra"),
+        (b"apple", b"zebra", b"apple"),
+        (b"zz", b"abcdef", b"zzcdef"),
+        (b"zebra", b"ab", b"zebra"),
+    ])
+    def test_equal_sequence_retransmission_keeps_capture_order(capture, first, second, want):
+        """Conflicting copies must not be selected by lexicographic payload order."""
+        frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+        frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (first, second)]
+>       assert L.streams(capture(frames)) == {("10.0.0.1", 1000, "10.0.0.2", 443): want}
+E       AssertionError: assert {('10.0.0.1',...43): b'apple'} == {('10.0.0.1',...43): b'zebra'}
+E         
+E         Differing items:
+E         {('10.0.0.1', 1000, '10.0.0.2', 443): b'apple'} != {('10.0.0.1', 1000, '10.0.0.2', 443): b'zebra'}
+E         Use -v to get more diff
+
+tests/test_lib.py:179: AssertionError
+_ test_equal_sequence_retransmission_keeps_capture_order[zebra-apple-zebra-_pcapng] _
+
+capture = <function _pcapng at 0x10bb74ca0>, first = b'zebra', second = b'apple'
+want = b'zebra'
+
+    @pytest.mark.parametrize("capture", [_pcap, _pcapng])
+    @pytest.mark.parametrize("first,second,want", [
+        (b"zebra", b"apple", b"zebra"),
+        (b"apple", b"zebra", b"apple"),
+        (b"zz", b"abcdef", b"zzcdef"),
+        (b"zebra", b"ab", b"zebra"),
+    ])
+    def test_equal_sequence_retransmission_keeps_capture_order(capture, first, second, want):
+        """Conflicting copies must not be selected by lexicographic payload order."""
+        frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+        frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (first, second)]
+>       assert L.streams(capture(frames)) == {("10.0.0.1", 1000, "10.0.0.2", 443): want}
+E       AssertionError: assert {('10.0.0.1',...43): b'apple'} == {('10.0.0.1',...43): b'zebra'}
+E         
+E         Differing items:
+E         {('10.0.0.1', 1000, '10.0.0.2', 443): b'apple'} != {('10.0.0.1', 1000, '10.0.0.2', 443): b'zebra'}
+E         Use -v to get more diff
+
+tests/test_lib.py:179: AssertionError
+_ test_equal_sequence_retransmission_keeps_capture_order[zz-abcdef-zzcdef-_pcap] _
+
+capture = <function _pcap at 0x10bb74bf0>, first = b'zz', second = b'abcdef'
+want = b'zzcdef'
+
+    @pytest.mark.parametrize("capture", [_pcap, _pcapng])
+    @pytest.mark.parametrize("first,second,want", [
+        (b"zebra", b"apple", b"zebra"),
+        (b"apple", b"zebra", b"apple"),
+        (b"zz", b"abcdef", b"zzcdef"),
+        (b"zebra", b"ab", b"zebra"),
+    ])
+    def test_equal_sequence_retransmission_keeps_capture_order(capture, first, second, want):
+        """Conflicting copies must not be selected by lexicographic payload order."""
+        frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+        frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (first, second)]
+>       assert L.streams(capture(frames)) == {("10.0.0.1", 1000, "10.0.0.2", 443): want}
+E       AssertionError: assert {('10.0.0.1',...3): b'abcdef'} == {('10.0.0.1',...3): b'zzcdef'}
+E         
+E         Differing items:
+E         {('10.0.0.1', 1000, '10.0.0.2', 443): b'abcdef'} != {('10.0.0.1', 1000, '10.0.0.2', 443): b'zzcdef'}
+E         Use -v to get more diff
+
+tests/test_lib.py:179: AssertionError
+_ test_equal_sequence_retransmission_keeps_capture_order[zz-abcdef-zzcdef-_pcapng] _
+
+capture = <function _pcapng at 0x10bb74ca0>, first = b'zz', second = b'abcdef'
+want = b'zzcdef'
+
+    @pytest.mark.parametrize("capture", [_pcap, _pcapng])
+    @pytest.mark.parametrize("first,second,want", [
+        (b"zebra", b"apple", b"zebra"),
+        (b"apple", b"zebra", b"apple"),
+        (b"zz", b"abcdef", b"zzcdef"),
+        (b"zebra", b"ab", b"zebra"),
+    ])
+    def test_equal_sequence_retransmission_keeps_capture_order(capture, first, second, want):
+        """Conflicting copies must not be selected by lexicographic payload order."""
+        frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+        frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (first, second)]
+>       assert L.streams(capture(frames)) == {("10.0.0.1", 1000, "10.0.0.2", 443): want}
+E       AssertionError: assert {('10.0.0.1',...3): b'abcdef'} == {('10.0.0.1',...3): b'zzcdef'}
+E         
+E         Differing items:
+E         {('10.0.0.1', 1000, '10.0.0.2', 443): b'abcdef'} != {('10.0.0.1', 1000, '10.0.0.2', 443): b'zzcdef'}
+E         Use -v to get more diff
+
+tests/test_lib.py:179: AssertionError
+_ test_equal_sequence_retransmission_keeps_capture_order[zebra-ab-zebra-_pcap] _
+
+capture = <function _pcap at 0x10bb74bf0>, first = b'zebra', second = b'ab'
+want = b'zebra'
+
+    @pytest.mark.parametrize("capture", [_pcap, _pcapng])
+    @pytest.mark.parametrize("first,second,want", [
+        (b"zebra", b"apple", b"zebra"),
+        (b"apple", b"zebra", b"apple"),
+        (b"zz", b"abcdef", b"zzcdef"),
+        (b"zebra", b"ab", b"zebra"),
+    ])
+    def test_equal_sequence_retransmission_keeps_capture_order(capture, first, second, want):
+        """Conflicting copies must not be selected by lexicographic payload order."""
+        frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+        frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (first, second)]
+>       assert L.streams(capture(frames)) == {("10.0.0.1", 1000, "10.0.0.2", 443): want}
+E       AssertionError: assert {('10.0.0.1',...43): b'abbra'} == {('10.0.0.1',...43): b'zebra'}
+E         
+E         Differing items:
+E         {('10.0.0.1', 1000, '10.0.0.2', 443): b'abbra'} != {('10.0.0.1', 1000, '10.0.0.2', 443): b'zebra'}
+E         Use -v to get more diff
+
+tests/test_lib.py:179: AssertionError
+_ test_equal_sequence_retransmission_keeps_capture_order[zebra-ab-zebra-_pcapng] _
+
+capture = <function _pcapng at 0x10bb74ca0>, first = b'zebra', second = b'ab'
+want = b'zebra'
+
+    @pytest.mark.parametrize("capture", [_pcap, _pcapng])
+    @pytest.mark.parametrize("first,second,want", [
+        (b"zebra", b"apple", b"zebra"),
+        (b"apple", b"zebra", b"apple"),
+        (b"zz", b"abcdef", b"zzcdef"),
+        (b"zebra", b"ab", b"zebra"),
+    ])
+    def test_equal_sequence_retransmission_keeps_capture_order(capture, first, second, want):
+        """Conflicting copies must not be selected by lexicographic payload order."""
+        frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+        frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (first, second)]
+>       assert L.streams(capture(frames)) == {("10.0.0.1", 1000, "10.0.0.2", 443): want}
+E       AssertionError: assert {('10.0.0.1',...43): b'abbra'} == {('10.0.0.1',...43): b'zebra'}
+E         
+E         Differing items:
+E         {('10.0.0.1', 1000, '10.0.0.2', 443): b'abbra'} != {('10.0.0.1', 1000, '10.0.0.2', 443): b'zebra'}
+E         Use -v to get more diff
+
+tests/test_lib.py:179: AssertionError
+_______ test_conflicting_retransmission_preserves_rfc8448_authentication _______
+
+    def test_conflicting_retransmission_preserves_rfc8448_authentication():
+        """A later corrupt duplicate must not replace the captured RFC record."""
+        key, iv, seq, record = RFC8448["client"]
+        record = bytes.fromhex(record)
+        corrupt = record[:5] + b"\x00" + record[6:]
+        frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+        frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (record, corrupt)]
+        stream = L.streams(_pcap(frames))[("10.0.0.1", 1000, "10.0.0.2", 443)]
+        iv = bytes.fromhex(iv)
+        result = L.decrypt_stream(stream, L.TLS_1_3, 51, bytes.fromhex(key), iv[:4], iv[4:], [seq])
+>       assert (result["opened"], result["data"]) == (1, RFC8448_PAYLOAD)
+E       AssertionError: assert (0, b'') == (1, b'\x00\x0...\'()*+,-./01')
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/test_lib.py:192: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_lib.py::test_equal_sequence_retransmission_keeps_capture_order[zebra-apple-zebra-_pcap]
+FAILED tests/test_lib.py::test_equal_sequence_retransmission_keeps_capture_order[zebra-apple-zebra-_pcapng]
+FAILED tests/test_lib.py::test_equal_sequence_retransmission_keeps_capture_order[zz-abcdef-zzcdef-_pcap]
+FAILED tests/test_lib.py::test_equal_sequence_retransmission_keeps_capture_order[zz-abcdef-zzcdef-_pcapng]
+FAILED tests/test_lib.py::test_equal_sequence_retransmission_keeps_capture_order[zebra-ab-zebra-_pcap]
+FAILED tests/test_lib.py::test_equal_sequence_retransmission_keeps_capture_order[zebra-ab-zebra-_pcapng]
+FAILED tests/test_lib.py::test_conflicting_retransmission_preserves_rfc8448_authentication
+7 failed, 2 passed, 18 deselected in 0.14s

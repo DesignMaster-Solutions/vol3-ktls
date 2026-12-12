@@ -1,5 +1,6 @@
 """ktls_lib against the guest's own truth (serial log): no memory sample needed."""
 import hashlib
+import pytest
 
 import ktls_lib as L
 from conftest import needs_ktls, pcaps, sha256s, ss_truth, tagged
@@ -162,6 +163,33 @@ def _pcapng(frames):
 
 
 A, B = bytes([10, 0, 0, 1]), bytes([10, 0, 0, 2])
+
+
+@pytest.mark.parametrize("capture", [_pcap, _pcapng])
+@pytest.mark.parametrize("first,second,want", [
+    (b"zebra", b"apple", b"zebra"),
+    (b"apple", b"zebra", b"apple"),
+    (b"zz", b"abcdef", b"zzcdef"),
+    (b"zebra", b"ab", b"zebra"),
+])
+def test_equal_sequence_retransmission_keeps_capture_order(capture, first, second, want):
+    """Conflicting copies must not be selected by lexicographic payload order."""
+    frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+    frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (first, second)]
+    assert L.streams(capture(frames)) == {("10.0.0.1", 1000, "10.0.0.2", 443): want}
+
+
+def test_conflicting_retransmission_preserves_rfc8448_authentication():
+    """A later corrupt duplicate must not replace the captured RFC record."""
+    key, iv, seq, record = RFC8448["client"]
+    record = bytes.fromhex(record)
+    corrupt = record[:5] + b"\x00" + record[6:]
+    frames = [_tcp(A, B, 1000, 443, 100, 0x02, b"")]
+    frames += [_tcp(A, B, 1000, 443, 101, 0x18, p) for p in (record, corrupt)]
+    stream = L.streams(_pcap(frames))[("10.0.0.1", 1000, "10.0.0.2", 443)]
+    iv = bytes.fromhex(iv)
+    result = L.decrypt_stream(stream, L.TLS_1_3, 51, bytes.fromhex(key), iv[:4], iv[4:], [seq])
+    assert (result["opened"], result["data"]) == (1, RFC8448_PAYLOAD)
 
 
 def test_streams_reorder_retransmit_and_late_start():

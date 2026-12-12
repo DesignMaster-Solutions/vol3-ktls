@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/vol3-ktls
+plugins: platformdirs-4.14.9
+collected 38 items
+
+tests/test_lib.py s.ss.......................                            [ 71%]
+tests/test_native.py sss                                                 [ 78%]
+tests/test_plugins.py ssssss                                             [ 94%]
+tests/test_unsupported.py ..                                             [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_lib.py:20: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_lib.py:42: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_lib.py:69: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_native.py:6: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_native.py:16: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_native.py:28: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_plugins.py:15: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_plugins.py:33: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_plugins.py:48: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_plugins.py:56: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_plugins.py:77: kernel without kTLS, see test_unsupported.py
+SKIPPED [1] tests/test_plugins.py:89: kernel without kTLS, see test_unsupported.py
+======================== 26 passed, 12 skipped in 9.68s ========================
